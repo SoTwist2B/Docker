@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: clienthub-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: clienthub
+      MYSQL_USER: clienthub_user
+      MYSQL_PASSWORD: root
+    volumes:
+      - clienthub_db_data:/var/lib/mysql
+    networks:
+      - clienthub_net
+
+  api:
+    build: ./flask
+    container_name: flask-api
+    depends_on:
+      - db
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: clienthub_user
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: clienthub
+    ports:
+      - "5000:5000"
+    networks:
+      - clienthub_net
+
+  web:
+    image: nginx:alpine
+    container_name: clienthub-nginx
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    networks:
+      - clienthub_net
+
+volumes:
+  clienthub_db_data:
+
+networks:
+  clienthub_net:
